@@ -27,7 +27,7 @@ interface GraphState {
 
   addConnectionType: (input: Omit<ConnectionType, 'id'> & { id?: string }) => Promise<void>;
   updateConnectionType: (t: ConnectionType) => Promise<void>;
-  removeConnectionType: (id: string) => Promise<void>;
+  removeConnectionType: (id: string) => Promise<{ ok: boolean; reason?: string }>;
 }
 
 export const useGraphStore = create<GraphState>((set, get) => ({
@@ -114,7 +114,12 @@ export const useGraphStore = create<GraphState>((set, get) => ({
     set((s) => ({ connectionTypes: s.connectionTypes.map((x) => (x.id === t.id ? t : x)) }));
   },
   removeConnectionType: async (id) => {
+    const inUse = get().ports.some((p) => p.connectionTypeId === id);
+    if (inUse) {
+      return { ok: false, reason: 'Cannot delete: this connection type is still used by one or more ports.' };
+    }
     await db.deleteConnectionType(id);
     set((s) => ({ connectionTypes: s.connectionTypes.filter((t) => t.id !== id) }));
+    return { ok: true };
   },
 }));

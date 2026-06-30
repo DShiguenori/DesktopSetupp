@@ -14,6 +14,10 @@ export function DeviceNode({ data }: NodeProps) {
       <div style={{ fontWeight: 600, marginTop: 6 }}>{d.name}</div>
       <div style={{ marginTop: 8 }}>
         {d.ports.map((p) => {
+          // NOTE: bidirectional ports currently render only a single source handle
+          // (see isSource below). As a result, an edge between two bidirectional
+          // ports may not render correctly in React Flow, since both ends would
+          // need a source+target handle pair. Known follow-up, not fixed here.
           const isSource = p.role === 'output' || p.role === 'bidirectional';
           return (
             <div

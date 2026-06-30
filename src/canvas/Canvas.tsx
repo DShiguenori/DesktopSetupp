@@ -1,4 +1,4 @@
-import { useMemo, useCallback, useState } from 'react';
+import { useMemo, useCallback, useState, useRef, useEffect } from 'react';
 import {
   ReactFlow, Background, Controls, MiniMap,
   type Node, type NodeChange, type EdgeChange, type Connection as FlowConnection,
@@ -12,13 +12,26 @@ import { DeviceNode } from './DeviceNode';
 const nodeTypes = { device: DeviceNode };
 
 export function Canvas({ highlightedDeviceIds }: { highlightedDeviceIds: string[] }) {
-  const graph = useGraphStore((s) => s.getGraph());
+  const connectionTypes = useGraphStore((s) => s.connectionTypes);
+  const devices = useGraphStore((s) => s.devices);
+  const ports = useGraphStore((s) => s.ports);
+  const connections = useGraphStore((s) => s.connections);
+  const graph = useMemo(
+    () => ({ connectionTypes, devices, ports, connections }),
+    [connectionTypes, devices, ports, connections],
+  );
   const updateDevice = useGraphStore((s) => s.updateDevice);
   const connect = useGraphStore((s) => s.connect);
   const disconnect = useGraphStore((s) => s.disconnect);
-  const devices = useGraphStore((s) => s.devices);
 
   const [error, setError] = useState<string | null>(null);
+  const errorTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (errorTimeoutRef.current) clearTimeout(errorTimeoutRef.current);
+    };
+  }, []);
   const { nodes, edges } = useMemo(
     () => graphToFlow(graph, new Set(highlightedDeviceIds)),
     [graph, highlightedDeviceIds],
@@ -53,8 +66,9 @@ export function Canvas({ highlightedDeviceIds }: { highlightedDeviceIds: string[
       if (!c.sourceHandle || !c.targetHandle) return;
       const result = await connect(c.sourceHandle, c.targetHandle);
       if (!result.ok) {
+        if (errorTimeoutRef.current) clearTimeout(errorTimeoutRef.current);
         setError(result.reason ?? 'Invalid connection.');
-        setTimeout(() => setError(null), 3000);
+        errorTimeoutRef.current = setTimeout(() => setError(null), 3000);
       }
     },
     [connect],
@@ -72,7 +86,7 @@ export function Canvas({ highlightedDeviceIds }: { highlightedDeviceIds: string[
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
       {error && (
-        <div style={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 10, background: '#dc2626', color: '#fff', padding: '8px 14px', borderRadius: 6 }}>
+        <div role="alert" style={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 10, background: '#dc2626', color: '#fff', padding: '8px 14px', borderRadius: 6 }}>
           {error}
         </div>
       )}

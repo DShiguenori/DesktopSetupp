@@ -19,6 +19,13 @@ export function ConnectionTypePanel({ onClose }: { onClose: () => void }) {
     void updateType({ ...t, compatibleWith: [...set] });
   }
 
+  async function handleRemove(id: string) {
+    const result = await removeType(id);
+    if (!result.ok) {
+      alert(result.reason ?? 'Cannot delete this connection type.');
+    }
+  }
+
   return (
     <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, width: 420, background: '#fff', borderLeft: '1px solid #ddd', padding: 16, overflowY: 'auto', zIndex: 5 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -54,7 +61,7 @@ export function ConnectionTypePanel({ onClose }: { onClose: () => void }) {
                   ))}
                 </details>
               </td>
-              <td><button onClick={() => void removeType(t.id)}>✕</button></td>
+              <td><button onClick={() => void handleRemove(t.id)}>✕</button></td>
             </tr>
           ))}
         </tbody>

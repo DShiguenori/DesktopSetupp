@@ -7,7 +7,14 @@ const ORDER: Record<Severity, number> = { action: 0, warning: 1, info: 2 };
 const COLOR: Record<Severity, string> = { action: '#dc2626', warning: '#d97706', info: '#2563eb' };
 
 export function PlannerPanel({ onClose, onHighlight }: { onClose: () => void; onHighlight: (ids: string[]) => void }) {
-  const graph = useGraphStore((s) => s.getGraph());
+  const connectionTypes = useGraphStore((s) => s.connectionTypes);
+  const devices = useGraphStore((s) => s.devices);
+  const ports = useGraphStore((s) => s.ports);
+  const connections = useGraphStore((s) => s.connections);
+  const graph = useMemo(
+    () => ({ connectionTypes, devices, ports, connections }),
+    [connectionTypes, devices, ports, connections],
+  );
   const suggestions = useMemo(
     () => runPlanner(graph).sort((a, b) => ORDER[a.severity] - ORDER[b.severity]),
     [graph],
@@ -22,7 +29,7 @@ export function PlannerPanel({ onClose, onHighlight }: { onClose: () => void; on
       {suggestions.length === 0 && <p>No suggestions — your setup looks complete.</p>}
       {suggestions.map((s, i) => (
         <button
-          key={i}
+          key={`${s.severity}-${s.relatedDeviceIds.join(',')}-${i}`}
           onClick={() => onHighlight(s.relatedDeviceIds)}
           style={{ display: 'flex', gap: 8, alignItems: 'flex-start', textAlign: 'left', width: '100%', padding: 8, marginBottom: 6, border: '1px solid #eee', borderRadius: 6, background: '#fafafa', cursor: 'pointer' }}
         >
