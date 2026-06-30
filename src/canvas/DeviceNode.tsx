@@ -13,17 +13,26 @@ export function DeviceNode({ data }: NodeProps) {
       )}
       <div style={{ fontWeight: 600, marginTop: 6 }}>{d.name}</div>
       <div style={{ marginTop: 8 }}>
-        {d.ports.map((p, i) => {
+        {d.ports.map((p) => {
           const isSource = p.role === 'output' || p.role === 'bidirectional';
           return (
-            <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, padding: '2px 0' }}>
+            <div
+              key={p.id}
+              style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, padding: '2px 0' }}
+            >
               <span style={{ width: 10, height: 10, borderRadius: '50%', background: colorOf(p.connectionTypeId) }} />
               {p.label}
               <Handle
                 id={p.id}
                 type={isSource ? 'source' : 'target'}
                 position={isSource ? Position.Right : Position.Left}
-                style={{ top: 110 + i * 22, background: colorOf(p.connectionTypeId) }}
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  ...(isSource ? { right: -8 } : { left: -8 }),
+                  background: colorOf(p.connectionTypeId),
+                }}
               />
             </div>
           );
