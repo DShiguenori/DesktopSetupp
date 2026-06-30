@@ -11,7 +11,7 @@ import { DeviceNode } from './DeviceNode';
 
 const nodeTypes = { device: DeviceNode };
 
-export function Canvas() {
+export function Canvas({ highlightedDeviceIds }: { highlightedDeviceIds: string[] }) {
   const graph = useGraphStore((s) => s.getGraph());
   const updateDevice = useGraphStore((s) => s.updateDevice);
   const connect = useGraphStore((s) => s.connect);
@@ -19,7 +19,10 @@ export function Canvas() {
   const devices = useGraphStore((s) => s.devices);
 
   const [error, setError] = useState<string | null>(null);
-  const { nodes, edges } = useMemo(() => graphToFlow(graph), [graph]);
+  const { nodes, edges } = useMemo(
+    () => graphToFlow(graph, new Set(highlightedDeviceIds)),
+    [graph, highlightedDeviceIds],
+  );
 
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {

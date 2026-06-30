@@ -7,7 +7,7 @@ export function DeviceNode({ data }: NodeProps) {
     d.connectionTypes.find((t) => t.id === typeId)?.color ?? '#888';
 
   return (
-    <div style={{ border: '1px solid #ccc', borderRadius: 8, background: '#fff', minWidth: 160, padding: 8 }}>
+    <div style={{ border: d.highlighted ? '2px solid #f59e0b' : '1px solid #ccc', borderRadius: 8, background: '#fff', minWidth: 160, padding: 8 }}>
       {d.imagePath && (
         <img src={d.imagePath} alt={d.name} style={{ width: '100%', height: 90, objectFit: 'cover', borderRadius: 4 }} />
       )}

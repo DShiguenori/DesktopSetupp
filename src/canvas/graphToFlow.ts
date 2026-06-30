@@ -7,9 +7,10 @@ export interface DeviceNodeData {
   imagePath: string | null;
   ports: Port[];
   connectionTypes: ConnectionType[];
+  highlighted: boolean;
 }
 
-export function graphToFlow(graph: Graph): { nodes: Node[]; edges: Edge[] } {
+export function graphToFlow(graph: Graph, highlighted: Set<string> = new Set()): { nodes: Node[]; edges: Edge[] } {
   const nodes: Node[] = graph.devices.map((d) => ({
     id: d.id,
     type: 'device',
@@ -19,6 +20,7 @@ export function graphToFlow(graph: Graph): { nodes: Node[]; edges: Edge[] } {
       imagePath: d.imagePath,
       ports: graph.ports.filter((p) => p.deviceId === d.id),
       connectionTypes: graph.connectionTypes,
+      highlighted: highlighted.has(d.id),
     } satisfies DeviceNodeData,
   }));
 
