@@ -6,7 +6,7 @@
 
 **Architecture:** Tauri shell (Rust core + React/TS/Vite frontend). The frontend holds the whole graph in a Zustand store and renders it on a React Flow canvas. All graph rules and the planner are pure TypeScript. Persistence is a local SQLite file accessed via the Tauri SQL plugin; uploaded device photos are copied into an app-data `images/` folder via Tauri FS commands. No network/API server.
 
-**Tech Stack:** Tauri 2, Rust, React 18, TypeScript, Vite, React Flow (`@xyflow/react`), Zustand, `@tauri-apps/plugin-sql`, `@tauri-apps/plugin-fs`, Vitest.
+**Tech Stack:** Tauri 2, Rust, React 19, TypeScript, Vite, React Flow (`@xyflow/react`), Zustand, `@tauri-apps/plugin-sql`, `@tauri-apps/plugin-fs`, Vitest.
 
 ## Global Constraints
 
