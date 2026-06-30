@@ -1,0 +1,34 @@
+import { Handle, Position, type NodeProps } from '@xyflow/react';
+import type { DeviceNodeData } from './graphToFlow';
+
+export function DeviceNode({ data }: NodeProps) {
+  const d = data as DeviceNodeData;
+  const colorOf = (typeId: string) =>
+    d.connectionTypes.find((t) => t.id === typeId)?.color ?? '#888';
+
+  return (
+    <div style={{ border: '1px solid #ccc', borderRadius: 8, background: '#fff', minWidth: 160, padding: 8 }}>
+      {d.imagePath && (
+        <img src={d.imagePath} alt={d.name} style={{ width: '100%', height: 90, objectFit: 'cover', borderRadius: 4 }} />
+      )}
+      <div style={{ fontWeight: 600, marginTop: 6 }}>{d.name}</div>
+      <div style={{ marginTop: 8 }}>
+        {d.ports.map((p, i) => {
+          const isSource = p.role === 'output' || p.role === 'bidirectional';
+          return (
+            <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, padding: '2px 0' }}>
+              <span style={{ width: 10, height: 10, borderRadius: '50%', background: colorOf(p.connectionTypeId) }} />
+              {p.label}
+              <Handle
+                id={p.id}
+                type={isSource ? 'source' : 'target'}
+                position={isSource ? Position.Right : Position.Left}
+                style={{ top: 110 + i * 22, background: colorOf(p.connectionTypeId) }}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
