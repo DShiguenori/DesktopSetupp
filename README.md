@@ -1,7 +1,19 @@
-# Tauri + React + Typescript
+# DeskSetup
 
-This template should help get you started developing with Tauri, React and Typescript in Vite.
+Local-only macOS app to model your desk/tech setup as a graph of devices and
+typed-port cables, and plan ahead (capacity checker).
 
-## Recommended IDE Setup
+## Develop
 
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+    npm install
+    npm run tauri dev
+
+## Test
+
+    npm test
+
+## Build the macOS app
+
+    npm run tauri build
+
+The bundle is written to `src-tauri/target/release/bundle/`.
