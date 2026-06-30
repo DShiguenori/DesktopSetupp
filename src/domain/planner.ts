@@ -1,4 +1,4 @@
-import { isPortOccupied } from './compatibility';
+import { isPortOccupied, rolesCompatible, typesCompatible } from './compatibility';
 import type { ConnectionType, Graph, PlannerSuggestion, Port } from './types';
 
 export interface PortCapacity {
@@ -11,15 +11,6 @@ export interface PortCapacity {
 
 function typeOf(port: Port, types: ConnectionType[]): ConnectionType | undefined {
   return types.find((t) => t.id === port.connectionTypeId);
-}
-
-function typesCompatible(a: ConnectionType, b: ConnectionType): boolean {
-  return a.id === b.id || a.compatibleWith.includes(b.id) || b.compatibleWith.includes(a.id);
-}
-
-function rolesCompatible(a: Port['role'], b: Port['role']): boolean {
-  if (a === 'bidirectional' || b === 'bidirectional') return true;
-  return (a === 'output' && b === 'input') || (a === 'input' && b === 'output');
 }
 
 export function computeCapacity(graph: Graph): PortCapacity[] {

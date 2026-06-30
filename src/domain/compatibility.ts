@@ -13,11 +13,11 @@ function findType(id: string, types: ConnectionType[]): ConnectionType | undefin
   return types.find((t) => t.id === id);
 }
 
-function typesCompatible(a: ConnectionType, b: ConnectionType): boolean {
+export function typesCompatible(a: ConnectionType, b: ConnectionType): boolean {
   return a.id === b.id || a.compatibleWith.includes(b.id) || b.compatibleWith.includes(a.id);
 }
 
-function rolesCompatible(a: PortRole, b: PortRole): boolean {
+export function rolesCompatible(a: PortRole, b: PortRole): boolean {
   if (a === 'bidirectional' || b === 'bidirectional') return true;
   return (a === 'output' && b === 'input') || (a === 'input' && b === 'output');
 }
