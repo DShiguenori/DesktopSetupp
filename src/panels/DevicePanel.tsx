@@ -2,9 +2,34 @@ import { useState } from 'react';
 import { open } from '@tauri-apps/plugin-dialog';
 import { useGraphStore } from '../store/useGraphStore';
 import { importImage } from '../data/images';
-import type { Device, Port, PortRole } from '../domain/types';
+import type { ConnectionType, Device, Port, PortRole } from '../domain/types';
 
 const ROLES: PortRole[] = ['input', 'output', 'bidirectional'];
+
+function PortRow({
+  port,
+  connectionTypes,
+  onUpdate,
+  onRemove,
+}: {
+  port: Port;
+  connectionTypes: ConnectionType[];
+  onUpdate: (p: Port) => void;
+  onRemove: (id: string) => void;
+}) {
+  return (
+    <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
+      <input value={port.label} onChange={(e) => onUpdate({ ...port, label: e.target.value })} style={{ width: 90 }} />
+      <select value={port.connectionTypeId} onChange={(e) => onUpdate({ ...port, connectionTypeId: e.target.value })}>
+        {connectionTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+      </select>
+      <select value={port.role} onChange={(e) => onUpdate({ ...port, role: e.target.value as PortRole })}>
+        {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+      </select>
+      <button onClick={() => onRemove(port.id)}>✕</button>
+    </div>
+  );
+}
 
 export function DevicePanel({ deviceId, onClose }: { deviceId: string | null; onClose: () => void }) {
   const devices = useGraphStore((s) => s.devices);
@@ -68,26 +93,17 @@ export function DevicePanel({ deviceId, onClose }: { deviceId: string | null; on
         <>
           <h4 style={{ marginTop: 20 }}>Ports</h4>
           {devicePorts.map((p) => (
-            <PortRow key={p.id} port={p} />
+            <PortRow
+              key={p.id}
+              port={p}
+              connectionTypes={connectionTypes}
+              onUpdate={(updated) => void updatePort(updated)}
+              onRemove={(portId) => void removePort(portId)}
+            />
           ))}
           <button onClick={addNewPort} style={{ marginTop: 8 }}>+ Port</button>
         </>
       )}
     </div>
   );
-
-  function PortRow({ port }: { port: Port }) {
-    return (
-      <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
-        <input value={port.label} onChange={(e) => void updatePort({ ...port, label: e.target.value })} style={{ width: 90 }} />
-        <select value={port.connectionTypeId} onChange={(e) => void updatePort({ ...port, connectionTypeId: e.target.value })}>
-          {connectionTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
-        <select value={port.role} onChange={(e) => void updatePort({ ...port, role: e.target.value as PortRole })}>
-          {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
-        </select>
-        <button onClick={() => void removePort(port.id)}>✕</button>
-      </div>
-    );
-  }
 }
